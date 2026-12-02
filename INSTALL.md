@@ -2,7 +2,7 @@
 
 > 本文供执行安装的 Agent 读取。收到用户的安装请求后，自行完成环境探测、获取文件、部署 skill、准备依赖和验证；不要把下面的步骤原样转交给用户手动执行。
 
-`resume-builder` 使用标准的 Agent Skills `SKILL.md` 格式。目标是让当前 Agent 能发现并加载它，且本地 Python、Typst 和开放字体通过运行时检查。写作流程见 [SKILL.md](SKILL.md)，产品介绍见 [README.md](README.md)。
+`resume-builder` 使用标准的 Agent Skills `SKILL.md` 格式，仓库内同时附带面向单岗投递优化与 HR 招呼语的配套子 skill `resume-opt`（位于 `skills/resume-opt/`）。目标是让当前 Agent 能发现并加载它们，且本地 Python、Typst 和开放字体通过运行时检查。写作流程见 [SKILL.md](SKILL.md)，单岗投递子 skill 见 [skills/resume-opt/SKILL.md](skills/resume-opt/SKILL.md)，产品介绍见 [README.md](README.md)。
 
 ## 1. 探测环境与安装位置
 
@@ -49,13 +49,15 @@ assets/templates/registry.md
 assets/typst-packages/
 assets/web/gallery.html
 assets/web/editor.html
+skills/resume-opt/SKILL.md
+skills/resume-opt/scripts/render_variant.py
 ```
 
 如果拉取结果缺少这些组件，先检查是否选错目录、是否漏拿文件，或用户是否已提供完整本地副本。仍无法找到时，明确报告缺失项，不把不完整安装当作成功。
 
 ## 3. 部署到当前 Agent
 
-目标目录统一命名为 `<skill搜索路径>/resume-builder/`，其下直接包含 `SKILL.md`、`scripts/`、`references/` 与 `assets/`。
+主 skill 目标目录统一命名为 `<skill搜索路径>/resume-builder/`，其下直接包含 `SKILL.md`、`scripts/`、`references/` 与 `assets/`；配套子 skill 单独部署到 `<skill搜索路径>/resume-opt/`（复制主 skill 时排除 `skills/`，避免支持递归扫描的 Agent 重复加载两份 `resume-opt`）。
 
 - 目标与来源是同一目录时，直接使用，不复制到自身。
 - 已安装且内容一致时，复用现有目录，继续依赖检查。
@@ -69,11 +71,19 @@ Windows PowerShell：
 
 ```powershell
 $SkillSource = '<实际 skill 源目录绝对路径>'
-$SkillTarget = '<实际 skill 搜索路径>\resume-builder'
+$SkillRoot = '<实际 skill 搜索路径>'
+$SkillTarget = Join-Path $SkillRoot 'resume-builder'
+$OptTarget = Join-Path $SkillRoot 'resume-opt'
 New-Item -ItemType Directory -Path $SkillTarget -Force | Out-Null
 Get-ChildItem -LiteralPath $SkillSource -Force |
-    Where-Object { $_.Name -notin @('.git', 'output', '__pycache__', '.pytest_cache', '.playwright-cli', '.upstream-cache', '.preview-build') -and $_.Name -notlike '.matrix-*' } |
+    Where-Object { $_.Name -notin @('.git', 'output', 'skills', '__pycache__', '.pytest_cache', '.playwright-cli', '.upstream-cache', '.preview-build') -and $_.Name -notlike '.matrix-*' } |
     Copy-Item -Destination $SkillTarget -Recurse
+if (Test-Path -LiteralPath (Join-Path $SkillSource 'skills\resume-opt')) {
+    New-Item -ItemType Directory -Path $OptTarget -Force | Out-Null
+    Get-ChildItem -LiteralPath (Join-Path $SkillSource 'skills\resume-opt') -Force |
+        Where-Object { $_.Name -notin @('__pycache__', '.pytest_cache') } |
+        Copy-Item -Destination $OptTarget -Recurse
+}
 Set-Location -LiteralPath $SkillTarget
 ```
 
@@ -81,12 +91,19 @@ macOS：
 
 ```bash
 skill_source="<实际 skill 源目录绝对路径>"
-skill_target="<实际 skill 搜索路径>/resume-builder"
+skill_root="<实际 skill 搜索路径>"
+skill_target="$skill_root/resume-builder"
+opt_target="$skill_root/resume-opt"
 mkdir -p "$skill_target"
-rsync -a --exclude='.git/' --exclude='output/' --exclude='__pycache__/' \
+rsync -a --exclude='.git/' --exclude='output/' --exclude='skills/' --exclude='__pycache__/' \
   --exclude='.pytest_cache/' --exclude='.playwright-cli/' \
   --exclude='.upstream-cache/' --exclude='.preview-build/' --exclude='.matrix-*/' \
   "$skill_source/" "$skill_target/"
+if [ -d "$skill_source/skills/resume-opt" ]; then
+  mkdir -p "$opt_target"
+  rsync -a --exclude='__pycache__/' --exclude='.pytest_cache/' \
+    "$skill_source/skills/resume-opt/" "$opt_target/"
+fi
 cd "$skill_target"
 ```
 
@@ -180,7 +197,7 @@ macOS 使用 `bootstrap.sh --offline-dir "<离线目录>"`，并选择对应的 
 
 完成以下检查后，才能报告安装完成：
 
-1. `SkillTarget/SKILL.md` 存在，frontmatter 的 `name` 为 `resume-builder`；当前 Agent 能发现或显式加载该文件。
+1. `SkillTarget/SKILL.md` 存在，frontmatter 的 `name` 为 `resume-builder`；若已部署配套子 skill，`<skill搜索路径>/resume-opt/SKILL.md` 存在且 `name` 为 `resume-opt`；当前 Agent 能发现或显式加载这些入口文件。
 2. 第 2 节的组件检查通过，`assets/templates/` 中中文与英文各有 9 套模板，预览文件齐全。
 3. 用实际解释器执行基础运行时检查，退出码为 0，JSON 中 `ok` 为 `true`、`problems` 为空数组。此结果不等于所有模板字体已齐备；选定模板后必须用 `--template <ID>` 检查。
 

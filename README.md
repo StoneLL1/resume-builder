@@ -11,7 +11,7 @@
 
 <p align="center"><strong>简体中文</strong> · <a href="README.en.md">English</a></p>
 
-<p align="center"><a href="#quick-start">快速开始</a> &nbsp;·&nbsp; <a href="#whats-new">What's New</a> &nbsp;·&nbsp; <a href="#screenshots">模板预览</a> &nbsp;·&nbsp; <a href="#docs">文档</a></p>
+<p align="center"><a href="#quick-start">快速开始</a> &nbsp;·&nbsp; <a href="#whats-new">What's New</a> &nbsp;·&nbsp; <a href="#screenshots">模板预览</a> &nbsp;·&nbsp; <a href="#resume-opt">子 Skill：resume-opt</a> &nbsp;·&nbsp; <a href="#docs">文档</a></p>
 
 <p align="center">
   <img src="cover.png" width="800" alt="resume-builder — 将真实经历打磨成专业简历">
@@ -32,6 +32,8 @@
 | **Typst 实时排版** | 保存后重新渲染，查看实际页数，导出规范命名的 PDF。 |
 | **对话与网页协作** | 内容可在 Agent 与编辑器之间继续调整；先写内容，再按模板精修。 |
 | **事实追溯与核对** | 查看表述来源，筛选已确认、待确认、缺失阻塞和已省略的内容。 |
+| **终版断行与细节规范** | 写作指南 `§10.2` 细化 PDF 实际栏宽下的短尾收行、一行半补实与冗余括注清理。 |
+| **配套子 Skill：`resume-opt`** | 面向单个岗位 JD 推断 HR 筛选画像，保留原版式生成独立投递简历，并输出 500–600 字中文 HR 招呼语。 |
 
 ![可视化编辑器：左侧查看 Typst 实际渲染结果，右侧调整简历结构](assets/screenshots/editor.png)
 
@@ -137,6 +139,23 @@ flowchart LR
 
 网页精修完成后，点击 **「完成」** 通知 Agent 终检，再通过 **「导出 → 导出正式 PDF」** 生成 `姓名-目标岗位-电话.pdf`；缺少电话时省略该部分。
 
+<a id="resume-opt"></a>
+
+## 配套子 Skill：`resume-opt`（单岗投递优化 + HR 招呼语）
+
+当你已经用 `resume-builder` 产出母版简历、准备批量投递不同岗位时，可以使用仓库内置的子 skill [resume-opt](skills/resume-opt/SKILL.md)（位于 `skills/resume-opt/`），围绕单个岗位 JD 交付**独立投递版 PDF** 与**可直接发送给 HR 的中文招呼语**：
+
+- **从招聘方视角反推画像**：根据 JD 拆解硬门槛、核心任务与加分项，按筛选优先级调整篇幅和首条强证据，不硬套关键词。
+- **不破坏母版，沿用原版式**：母版只读，在母版旁的 `投递版本/<公司-岗位>/` 生成独立副本；通过 [render_variant.py](skills/resume-opt/scripts/render_variant.py) 复用 `resume-builder` 渲染管线（自动优先加载项目本地自定义模板 `work/templates/<template_id>/`），并按写作指南 `§10.2` 逐条复核实际 PDF 断行。
+- **同口径 HR 招呼语**：默认输出 500–600 字第一人称中文招呼语（含首行 `【标签】`、关键筛选条件、1–2 段对口经历证据与行为支撑的自评），口径与投递简历完全一致。
+
+```text
+请使用 resume-opt，根据这份岗位 JD 基于我的母版简历生成一份投递版 PDF，
+并帮我写一段发给 HR 的中文招呼语。
+```
+
+通过 [INSTALL.md](INSTALL.md) 安装时，Agent 会同时将 `resume-builder` 与子 skill `resume-opt` 部署到你的 skill 搜索目录中。
+
 <a id="docs"></a>
 
 ## 文档
@@ -145,6 +164,7 @@ flowchart LR
 | :--- | :--- |
 | [安装说明](INSTALL.md) | Agent 安装、依赖准备、验证与 runner 接入 |
 | [Skill 入口](SKILL.md) | Agent 行为约定与阶段路由 |
+| [子 Skill：resume-opt](skills/resume-opt/SKILL.md) | 按具体岗位 JD 定制投递版简历与 HR 招呼语 |
 | [写作指南](references/Resume-Writing-Guide-LLM.md) | 按岗位与经历类型组织的写作方法论 |
 | [模板注册表](assets/templates/registry.md) | 18 套模板、上游来源与许可 |
 | [数据契约](references/data-contract.md) | 简历数据、事实记录与项目目录约定 |
@@ -160,6 +180,8 @@ resume-builder/
 ├── cover.png                      # 原始封面
 ├── references/                    # 写作指南与阶段说明
 ├── scripts/                       # 安装、服务、渲染与校验
+├── skills/
+│   └── resume-opt/                # 配套子 Skill：按 JD 定制投递版简历与 HR 招呼语
 ├── tests/                         # HTTP 回归测试
 └── assets/                        # 模板、网页、依赖与截图
 ```

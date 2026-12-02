@@ -11,7 +11,7 @@
 
 <p align="center"><a href="README.md">简体中文</a> · <strong>English</strong></p>
 
-<p align="center"><a href="#quick-start">Quick Start</a> &nbsp;·&nbsp; <a href="#whats-new">What's New</a> &nbsp;·&nbsp; <a href="#screenshots">Gallery</a> &nbsp;·&nbsp; <a href="#docs">Docs</a></p>
+<p align="center"><a href="#quick-start">Quick Start</a> &nbsp;·&nbsp; <a href="#whats-new">What's New</a> &nbsp;·&nbsp; <a href="#screenshots">Gallery</a> &nbsp;·&nbsp; <a href="#resume-opt">Sub-Skill: resume-opt</a> &nbsp;·&nbsp; <a href="#docs">Docs</a></p>
 
 <p align="center">
   <img src="cover.png" width="800" alt="resume-builder — turn your experience into a professional resume">
@@ -32,6 +32,8 @@ Its writing methodology is **distilled from nearly 100 highly liked resume advic
 | **Live Typst rendering** | Render saved changes, check actual page counts, and export consistently named PDFs. |
 | **Conversation & browser workflow** | Continue content work in either interface; draft first, then refine for the selected template. |
 | **Traceable facts** | Inspect sources and filter claims by confirmed, pending, blocking, or omitted status. |
+| **Final-PDF line-break & polish rules** | Writing guide `§10.2` adds column-width checks to tighten short widow lines, fill out half-lines with verified detail, and trim redundant parentheticals. |
+| **Companion sub-skill: `resume-opt`** | Tailors an isolated, layout-preserving PDF for a specific job description and drafts a matching 500–600 character Chinese recruiter outreach message. |
 
 ![Visual editor with the actual Typst render on the left and resume structure on the right](assets/screenshots/editor.png)
 
@@ -138,6 +140,23 @@ flowchart LR
 
 When editing is complete, use **完成 (Finish)** to notify the Agent for final review, then **导出 → 导出正式 PDF (Export → Export final PDF)**. Files are named `Name-TargetRole-Phone.pdf`, with the phone portion omitted when unavailable.
 
+<a id="resume-opt"></a>
+
+## Companion Sub-Skill: `resume-opt` (Per-JD Tailoring & Recruiter Outreach)
+
+Once you have a master resume from `resume-builder`, use the bundled sub-skill [resume-opt](skills/resume-opt/SKILL.md) (in `skills/resume-opt/`) to generate a **role-specific PDF** and a **ready-to-send Chinese HR greeting message** for a single job description:
+
+- **Recruiter-perspective JD profiling:** Breaks down hard requirements, core tasks, and preferred signals from the JD so space and lead bullets prove what hiring teams screen for first.
+- **Non-destructive tailoring with original layout:** Keeps your master resume read-only and creates an isolated copy under `投递版本/<Company-Role>/`. Uses [render_variant.py](skills/resume-opt/scripts/render_variant.py) to reuse the `resume-builder` renderer (preferring project-local templates in `work/templates/<template_id>/` when present) and checks final PDF line breaks against writing guide `§10.2`.
+- **Consistent HR outreach message:** Writes a first-person 500–600 character Chinese message with leading `【tags】`, key screening facts, one to two matched proof points, and a behavior-backed self-summary aligned with the tailored resume.
+
+```text
+Use resume-opt to tailor my master resume for this job description,
+export an isolated application PDF, and write a Chinese recruiter greeting message.
+```
+
+Following [INSTALL.md](INSTALL.md) deploys both `resume-builder` and the `resume-opt` sub-skill into your Agent's skill search path.
+
 <a id="docs"></a>
 
 ## Documentation
@@ -146,6 +165,7 @@ When editing is complete, use **完成 (Finish)** to notify the Agent for final 
 | :--- | :--- |
 | [Installation](INSTALL.md) | Agent installation, dependencies, verification, and runner setup |
 | [Skill entry point](SKILL.md) | Agent behavior and workflow routing |
+| [Sub-skill: resume-opt](skills/resume-opt/SKILL.md) | Per-JD resume tailoring and Chinese recruiter outreach messages |
 | [Writing guide](references/Resume-Writing-Guide-LLM.md) | Methodology organized by role and experience type |
 | [Template registry](assets/templates/registry.md) | All 18 templates, upstream sources, and licenses |
 | [Data contract](references/data-contract.md) | Resume data, fact records, and project directory conventions |
@@ -161,6 +181,8 @@ resume-builder/
 ├── cover.png                      # Original cover artwork
 ├── references/                    # Writing and workflow guides
 ├── scripts/                       # Bootstrap, server, rendering, validation
+├── skills/
+│   └── resume-opt/                # Companion sub-skill: per-JD tailoring & HR outreach
 ├── tests/                         # HTTP regression tests
 └── assets/                        # Templates, web UI, dependencies, screenshots
 ```

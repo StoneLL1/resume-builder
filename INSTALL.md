@@ -2,7 +2,7 @@
 
 > 本文供执行安装的 Agent 读取。收到用户的安装请求后，自行完成环境探测、获取文件、部署 skill、准备依赖和验证；不要把下面的步骤原样转交给用户手动执行。
 
-`resume-builder` 使用标准的 Agent Skills `SKILL.md` 格式，仓库内同时附带面向单岗投递优化与 HR 招呼语的配套子 skill `resume-opt`（位于 `skills/resume-opt/`）。目标是让当前 Agent 能发现并加载它们，且本地 Python、Typst 和开放字体通过运行时检查。写作流程见 [SKILL.md](SKILL.md)，单岗投递子 skill 见 [skills/resume-opt/SKILL.md](skills/resume-opt/SKILL.md)，产品介绍见 [README.md](README.md)。
+[resume-builder](SKILL.md) 使用标准的 Agent Skills `SKILL.md` 格式。仓库附带两个子 Skill，[resume-opt](skills/resume-opt/SKILL.md) 用于单岗投递优化与 HR 招呼语，[interview-prep](skills/interview-prep/SKILL.md) 用于面试准备。默认一起部署，产品介绍见 [README.md](README.md)。
 
 ## 1. 探测环境与安装位置
 
@@ -31,7 +31,7 @@ Codex 的目录说明见 [官方文档](https://developers.openai.com/codex/skil
 git clone --depth 1 https://github.com/StoneLL1/resume-builder.git "<新的暂存目录>"
 ```
 
-检查仓库根目录；若 skill 被放在子目录中，再定位到实际入口。安装前必须确认以下组件存在：
+检查仓库根目录，若 Skill 被放在子目录中，再定位到实际入口。只安装 `interview-prep` 时，核对清单最后两项并按第 3 节单独部署。完整安装需核对以下所有组件。
 
 ```text
 SKILL.md
@@ -51,13 +51,24 @@ assets/web/gallery.html
 assets/web/editor.html
 skills/resume-opt/SKILL.md
 skills/resume-opt/scripts/render_variant.py
+skills/interview-prep/SKILL.md
+skills/interview-prep/references/doc-templates.md
 ```
 
 如果拉取结果缺少这些组件，先检查是否选错目录、是否漏拿文件，或用户是否已提供完整本地副本。仍无法找到时，明确报告缺失项，不把不完整安装当作成功。
 
 ## 3. 部署到当前 Agent
 
-主 skill 目标目录统一命名为 `<skill搜索路径>/resume-builder/`，其下直接包含 `SKILL.md`、`scripts/`、`references/` 与 `assets/`；配套子 skill 单独部署到 `<skill搜索路径>/resume-opt/`（复制主 skill 时排除 `skills/`，避免支持递归扫描的 Agent 重复加载两份 `resume-opt`）。
+默认将主 Skill 和两个子 Skill 并列放在同一搜索路径下。复制主目录时排除 `skills/`，避免递归扫描时重复加载。保留每个子 Skill 内部的相对路径。
+
+```text
+<skill搜索路径>/
+├── resume-builder/    # SKILL.md、scripts/、references/、assets/
+├── resume-opt/        # SKILL.md、scripts/render_variant.py
+└── interview-prep/    # SKILL.md、references/doc-templates.md
+```
+
+若 Agent 已能递归发现仓库内的子 Skill，直接复用。支持显式加载时，也可读取 `SkillSource/skills/interview-prep/SKILL.md`，以其所在目录解析模板。仅需面试准备时，可单独复制整个 `skills/interview-prep/` 到 `<skill搜索路径>/interview-prep/`，核对入口和模板即可，无需安装简历渲染依赖。
 
 - 目标与来源是同一目录时，直接使用，不复制到自身。
 - 已安装且内容一致时，复用现有目录，继续依赖检查。
@@ -73,16 +84,17 @@ Windows PowerShell：
 $SkillSource = '<实际 skill 源目录绝对路径>'
 $SkillRoot = '<实际 skill 搜索路径>'
 $SkillTarget = Join-Path $SkillRoot 'resume-builder'
-$OptTarget = Join-Path $SkillRoot 'resume-opt'
 New-Item -ItemType Directory -Path $SkillTarget -Force | Out-Null
 Get-ChildItem -LiteralPath $SkillSource -Force |
     Where-Object { $_.Name -notin @('.git', 'output', 'skills', '__pycache__', '.pytest_cache', '.playwright-cli', '.upstream-cache', '.preview-build') -and $_.Name -notlike '.matrix-*' } |
     Copy-Item -Destination $SkillTarget -Recurse
-if (Test-Path -LiteralPath (Join-Path $SkillSource 'skills\resume-opt')) {
-    New-Item -ItemType Directory -Path $OptTarget -Force | Out-Null
-    Get-ChildItem -LiteralPath (Join-Path $SkillSource 'skills\resume-opt') -Force |
+foreach ($Name in 'resume-opt', 'interview-prep') {
+    $SubSource = Join-Path $SkillSource "skills\$Name"
+    $SubTarget = Join-Path $SkillRoot $Name
+    New-Item -ItemType Directory -Path $SubTarget -Force | Out-Null
+    Get-ChildItem -LiteralPath $SubSource -Force |
         Where-Object { $_.Name -notin @('__pycache__', '.pytest_cache') } |
-        Copy-Item -Destination $OptTarget -Recurse
+        Copy-Item -Destination $SubTarget -Recurse
 }
 Set-Location -LiteralPath $SkillTarget
 ```
@@ -93,17 +105,16 @@ macOS：
 skill_source="<实际 skill 源目录绝对路径>"
 skill_root="<实际 skill 搜索路径>"
 skill_target="$skill_root/resume-builder"
-opt_target="$skill_root/resume-opt"
 mkdir -p "$skill_target"
-rsync -a --exclude='.git/' --exclude='output/' --exclude='skills/' --exclude='__pycache__/' \
+rsync -a --exclude='.git' --exclude='output/' --exclude='skills/' --exclude='__pycache__/' \
   --exclude='.pytest_cache/' --exclude='.playwright-cli/' \
   --exclude='.upstream-cache/' --exclude='.preview-build/' --exclude='.matrix-*/' \
   "$skill_source/" "$skill_target/"
-if [ -d "$skill_source/skills/resume-opt" ]; then
-  mkdir -p "$opt_target"
+for name in resume-opt interview-prep; do
+  mkdir -p "$skill_root/$name"
   rsync -a --exclude='__pycache__/' --exclude='.pytest_cache/' \
-    "$skill_source/skills/resume-opt/" "$opt_target/"
-fi
+    "$skill_source/skills/$name/" "$skill_root/$name/"
+done
 cd "$skill_target"
 ```
 
@@ -197,8 +208,8 @@ macOS 使用 `bootstrap.sh --offline-dir "<离线目录>"`，并选择对应的 
 
 完成以下检查后，才能报告安装完成：
 
-1. `SkillTarget/SKILL.md` 存在，frontmatter 的 `name` 为 `resume-builder`；若已部署配套子 skill，`<skill搜索路径>/resume-opt/SKILL.md` 存在且 `name` 为 `resume-opt`；当前 Agent 能发现或显式加载这些入口文件。
-2. 第 2 节的组件检查通过，`assets/templates/` 中中文与英文各有 9 套模板，预览文件齐全。
+1. 逐一检查入口 `SKILL.md` 的 frontmatter，`name` 分别为 `resume-builder`、`resume-opt` 和 `interview-prep`。当前 Agent 应能按名称发现或显式加载每个入口，且同名入口只加载一份。
+2. 核对第 2 节清单。并列安装时，清单中 `skills/` 下的文件改从搜索路径核对。确认能从 `interview-prep/SKILL.md` 打开相对链接 `references/doc-templates.md`，并检查主目录 `assets/templates/` 中中文与英文各有 9 套模板，预览文件齐全。
 3. 用实际解释器执行基础运行时检查，退出码为 0，JSON 中 `ok` 为 `true`、`problems` 为空数组。此结果不等于所有模板字体已齐备；选定模板后必须用 `--template <ID>` 检查。
 
 ```sh

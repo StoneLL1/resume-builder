@@ -11,7 +11,7 @@
 
 <p align="center"><a href="README.md">简体中文</a> · <strong>English</strong></p>
 
-<p align="center"><a href="#quick-start">Quick Start</a> &nbsp;·&nbsp; <a href="#whats-new">What's New</a> &nbsp;·&nbsp; <a href="#screenshots">Gallery</a> &nbsp;·&nbsp; <a href="#resume-opt">Sub-Skill: resume-opt</a> &nbsp;·&nbsp; <a href="#docs">Docs</a></p>
+<p align="center"><a href="#quick-start">Quick Start</a> &nbsp;·&nbsp; <a href="#whats-new">What's New</a> &nbsp;·&nbsp; <a href="#screenshots">Gallery</a> &nbsp;·&nbsp; <a href="#resume-opt">resume-opt</a> &nbsp;·&nbsp; <a href="#interview-prep">interview-prep</a> &nbsp;·&nbsp; <a href="#docs">Docs</a></p>
 
 <p align="center">
   <img src="cover.png" width="800" alt="resume-builder — turn your experience into a professional resume">
@@ -34,6 +34,7 @@ Its writing methodology is **distilled from nearly 100 highly liked resume advic
 | **Traceable facts** | Inspect sources and filter claims by confirmed, pending, blocking, or omitted status. |
 | **Final-PDF line-break & polish rules** | Writing guide `§10.2` adds column-width checks to tighten short widow lines, fill out half-lines with verified detail, and trim redundant parentheticals. |
 | **Companion sub-skill: `resume-opt`** | Tailors an isolated, layout-preserving PDF for a specific job description and drafts a matching 500–600 character Chinese recruiter outreach message. |
+| **[interview-prep](#interview-prep)** | Practice follow-up questions based on the resume you sent and review a one-page keyword sheet in the final 10 minutes. |
 
 ![Visual editor with the actual Typst render on the left and resume structure on the right](assets/screenshots/editor.png)
 
@@ -155,7 +156,34 @@ Use resume-opt to tailor my master resume for this job description,
 export an isolated application PDF, and write a Chinese recruiter greeting message.
 ```
 
-Following [INSTALL.md](INSTALL.md) deploys both `resume-builder` and the `resume-opt` sub-skill into your Agent's skill search path.
+<a id="interview-prep"></a>
+
+## Companion Sub-Skill: `interview-prep` (Interview Preparation)
+
+When you get an interview, give [interview-prep](skills/interview-prep/SKILL.md) the job description and the application folder. The Agent checks `resume.json`, `resume.pdf` (or the named PDF you sent), `work/claim-map.md`, and `work/信息整理.md` in that folder without changing them. If you used `resume-opt`, choose the version you sent for this role. **You can also start with any resume and job description.**
+
+- **Interview first, polish second.** “Which decision about the registration system was yours?” Answer aloud or jot down notes under the question. The Agent uses your words to draft a sample answer, memory cues, and practical feedback.
+- **Keep every claim verifiable.** Separate your contribution from team results. If you lack metrics, explain what you did, what you observed, what you suspect, and how you would test it. Resolve discrepancies before using a claim.
+- **Speak plainly.** Replace buzzwords like “drive impact” with who had a problem, what you did, and what changed. In a mock interview, the Agent asks one question at a time and follows up on your answers.
+
+A full session builds [six Markdown files](skills/interview-prep/references/doc-templates.md) in your interview folder. You can also practice just one part.
+
+| File | Topic | What to practice |
+| :--- | :--- | :--- |
+| `00` | Overview and schedule | Plan backward from the interview and flag facts to verify first |
+| `01` | Role fit | Match your experience to the job and rehearse a 90-second to two-minute introduction |
+| `02` | Business scenarios | Explain your reasoning and how you would test it |
+| `03` | Demo and resume deep dive | Walk through your work, decisions, trade-offs, and results |
+| `04` | Common questions and questions to ask | Discuss motivation, teamwork, and availability. Prepare questions for the interviewer |
+| `05` | Review sheet and interview tips | Review feedback, then use a one-page keyword sheet for the final 10 minutes |
+
+```text
+Use interview-prep with this job description and application folder to help me
+prepare for tomorrow’s hiring manager interview. Pick a project from my resume
+and ask me about it. Wait for my answer before helping me refine it.
+```
+
+The [installation guide](INSTALL.md) deploys `resume-builder`, `resume-opt`, and `interview-prep` together by default.
 
 <a id="docs"></a>
 
@@ -166,6 +194,7 @@ Following [INSTALL.md](INSTALL.md) deploys both `resume-builder` and the `resume
 | [Installation](INSTALL.md) | Agent installation, dependencies, verification, and runner setup |
 | [Skill entry point](SKILL.md) | Agent behavior and workflow routing |
 | [Sub-skill: resume-opt](skills/resume-opt/SKILL.md) | Per-JD resume tailoring and Chinese recruiter outreach messages |
+| [Sub-skill: interview-prep](skills/interview-prep/SKILL.md) | Interview practice, resume follow-ups, and a one-page review sheet |
 | [Writing guide](references/Resume-Writing-Guide-LLM.md) | Methodology organized by role and experience type |
 | [Template registry](assets/templates/registry.md) | All 18 templates, upstream sources, and licenses |
 | [Data contract](references/data-contract.md) | Resume data, fact records, and project directory conventions |
@@ -182,7 +211,8 @@ resume-builder/
 ├── references/                    # Writing and workflow guides
 ├── scripts/                       # Bootstrap, server, rendering, validation
 ├── skills/
-│   └── resume-opt/                # Companion sub-skill: per-JD tailoring & HR outreach
+│   ├── resume-opt/                # Companion sub-skill: per-JD tailoring & HR outreach
+│   └── interview-prep/            # Interview workflow and document templates
 ├── tests/                         # HTTP regression tests
 └── assets/                        # Templates, web UI, dependencies, screenshots
 ```

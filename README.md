@@ -11,7 +11,7 @@
 
 <p align="center"><strong>简体中文</strong> · <a href="README.en.md">English</a></p>
 
-<p align="center"><a href="#quick-start">快速开始</a> &nbsp;·&nbsp; <a href="#whats-new">What's New</a> &nbsp;·&nbsp; <a href="#screenshots">模板预览</a> &nbsp;·&nbsp; <a href="#resume-opt">子 Skill：resume-opt</a> &nbsp;·&nbsp; <a href="#docs">文档</a></p>
+<p align="center"><a href="#quick-start">快速开始</a> &nbsp;·&nbsp; <a href="#whats-new">What's New</a> &nbsp;·&nbsp; <a href="#screenshots">模板预览</a> &nbsp;·&nbsp; <a href="#resume-opt">resume-opt</a> &nbsp;·&nbsp; <a href="#interview-prep">interview-prep</a> &nbsp;·&nbsp; <a href="#docs">文档</a></p>
 
 <p align="center">
   <img src="cover.png" width="800" alt="resume-builder — 将真实经历打磨成专业简历">
@@ -34,6 +34,7 @@
 | **事实追溯与核对** | 查看表述来源，筛选已确认、待确认、缺失阻塞和已省略的内容。 |
 | **终版断行与细节规范** | 写作指南 `§10.2` 细化 PDF 实际栏宽下的短尾收行、一行半补实与冗余括注清理。 |
 | **配套子 Skill：`resume-opt`** | 面向单个岗位 JD 推断 HR 筛选画像，保留原版式生成独立投递简历，并输出 500–600 字中文 HR 招呼语。 |
+| **[interview-prep](#interview-prep)** | 围绕实际投出的简历练习回答追问，面试前 10 分钟用一页纸速记卡回顾重点。 |
 
 ![可视化编辑器：左侧查看 Typst 实际渲染结果，右侧调整简历结构](assets/screenshots/editor.png)
 
@@ -154,7 +155,33 @@ flowchart LR
 并帮我写一段发给 HR 的中文招呼语。
 ```
 
-通过 [INSTALL.md](INSTALL.md) 安装时，Agent 会同时将 `resume-builder` 与子 skill `resume-opt` 部署到你的 skill 搜索目录中。
+<a id="interview-prep"></a>
+
+## 配套子 Skill：`interview-prep`（面试准备）
+
+收到面试邀请后，把岗位 JD 和当时的投递目录交给 [interview-prep](skills/interview-prep/SKILL.md)。Agent 会只读核对同一目录的 `resume.json`、`resume.pdf`（或实际投出的具名 PDF）、`work/claim-map.md` 和 `work/信息整理.md`。用 `resume-opt` 投过多个岗位，就选这次投出的版本。**也可以直接用任意简历和 JD 开始。**
+
+- **先访谈，再打磨。** 面试官问「报名系统里哪一步是你决定的？」你可以直接口述，也可以在问题下填素材。Agent 再把你的原话整理成参考回答、关键词和答题建议。
+- **事实零编造。** 分清个人贡献与团队成果。没有数据就讲做过什么、观察到什么、还有哪些猜测、打算怎么验证。说法有出入时先核实。
+- **全程说人话。** 少说「赋能业务」，讲清谁遇到了什么困难、你怎么解决、结果怎样。模拟面试时一次问一题，跟着你的回答继续追问。
+
+完整准备会在面试目录里留下 [6 份 Markdown 文档](skills/interview-prep/references/doc-templates.md)，也可以只练其中一项。
+
+| 编号 | 材料 | 用来做什么 |
+| :--- | :--- | :--- |
+| `00` | 准备总览与时间表 | 倒排练习时间，标出急需核实的事实 |
+| `01` | 岗位拆解与人岗匹配 | 对照 JD 选经历，练 1.5–2 分钟自我介绍 |
+| `02` | 业务思考与生态洞察 | 练岗位情景题，讲清判断依据和验证方法 |
+| `03` | 作品演示与简历深挖 | 排练演示，逐段追问职责、取舍和结果 |
+| `04` | 高频问题与反问清单 | 准备动机、协作、HR 问题和想问面试官的事 |
+| `05` | 考前速记卡与面试技巧 | 复盘试讲，最后 10 分钟只看一页纸关键词速记卡 |
+
+```text
+请用 interview-prep，按这份 JD 和投递目录帮我准备明天的业务面。
+先从简历里挑一个项目追问我，等我回答后再一起打磨。
+```
+
+按照[安装说明](INSTALL.md)操作，Agent 默认会一起部署 `resume-builder`、`resume-opt` 和 `interview-prep`。
 
 <a id="docs"></a>
 
@@ -165,6 +192,7 @@ flowchart LR
 | [安装说明](INSTALL.md) | Agent 安装、依赖准备、验证与 runner 接入 |
 | [Skill 入口](SKILL.md) | Agent 行为约定与阶段路由 |
 | [子 Skill：resume-opt](skills/resume-opt/SKILL.md) | 按具体岗位 JD 定制投递版简历与 HR 招呼语 |
+| [子 Skill：interview-prep](skills/interview-prep/SKILL.md) | 面试访谈、简历深挖与考前一页纸速记卡 |
 | [写作指南](references/Resume-Writing-Guide-LLM.md) | 按岗位与经历类型组织的写作方法论 |
 | [模板注册表](assets/templates/registry.md) | 18 套模板、上游来源与许可 |
 | [数据契约](references/data-contract.md) | 简历数据、事实记录与项目目录约定 |
@@ -181,7 +209,8 @@ resume-builder/
 ├── references/                    # 写作指南与阶段说明
 ├── scripts/                       # 安装、服务、渲染与校验
 ├── skills/
-│   └── resume-opt/                # 配套子 Skill：按 JD 定制投递版简历与 HR 招呼语
+│   ├── resume-opt/                # 配套子 Skill：按 JD 定制投递版简历与 HR 招呼语
+│   └── interview-prep/            # 面试准备流程与文档模板
 ├── tests/                         # HTTP 回归测试
 └── assets/                        # 模板、网页、依赖与截图
 ```
@@ -217,7 +246,6 @@ Agent 只使用已确认事实撰写；网页只读展示事实状态，修改�
 
 </details>
 
-<a id="licenses"></a>
 ## Star History
 
 <a href="https://www.star-history.com/?repos=stonell1%2Fresume-builder&type=date&legend=top-left">
@@ -227,6 +255,8 @@ Agent 只使用已确认事实撰写；网页只读展示事实状态，修改�
    <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=stonell1/resume-builder&type=date&legend=top-left" />
  </picture>
 </a>
+
+<a id="licenses"></a>
 
 ## 致谢与许可
 

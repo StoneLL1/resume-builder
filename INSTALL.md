@@ -31,11 +31,12 @@ Codex 的目录说明见 [官方文档](https://developers.openai.com/codex/skil
 git clone --depth 1 https://github.com/StoneLL1/resume-builder.git "<新的暂存目录>"
 ```
 
-检查仓库根目录，若 Skill 被放在子目录中，再定位到实际入口。只安装 `interview-prep` 时，核对清单最后两项并按第 3 节单独部署。完整安装需核对以下所有组件。
+检查仓库根目录，若 Skill 被放在子目录中，再定位到实际入口。只安装 `interview-prep` 时，核对所有以 `skills/interview-prep/` 开头的条目并按第 3 节单独部署。完整安装需核对以下所有组件。
 
 ```text
 SKILL.md
 references/Resume-Writing-Guide-LLM.md
+references/data-contract.md
 scripts/bootstrap.ps1
 scripts/bootstrap.sh
 scripts/bootstrap_runtime.py
@@ -44,15 +45,21 @@ scripts/run.ps1
 scripts/run.sh
 scripts/serve.py
 scripts/render.py
+scripts/validate_project.py
 assets/runtime-manifest.json
 assets/templates/registry.md
 assets/typst-packages/
 assets/web/gallery.html
 assets/web/editor.html
 skills/resume-opt/SKILL.md
+skills/resume-opt/references/jd-decoding.md
+skills/resume-opt/references/resume-tailoring.md
+skills/resume-opt/references/greeting-guide.md
 skills/resume-opt/scripts/render_variant.py
 skills/interview-prep/SKILL.md
+skills/interview-prep/references/question-design.md
 skills/interview-prep/references/doc-templates.md
+skills/interview-prep/references/mock-and-sync.md
 ```
 
 如果拉取结果缺少这些组件，先检查是否选错目录、是否漏拿文件，或用户是否已提供完整本地副本。仍无法找到时，明确报告缺失项，不把不完整安装当作成功。
@@ -64,11 +71,11 @@ skills/interview-prep/references/doc-templates.md
 ```text
 <skill搜索路径>/
 ├── resume-builder/    # SKILL.md、scripts/、references/、assets/
-├── resume-opt/        # SKILL.md、scripts/render_variant.py
-└── interview-prep/    # SKILL.md、references/doc-templates.md
+├── resume-opt/        # SKILL.md、references/、scripts/
+└── interview-prep/    # SKILL.md、references/
 ```
 
-若 Agent 已能递归发现仓库内的子 Skill，直接复用。支持显式加载时，也可读取 `SkillSource/skills/interview-prep/SKILL.md`，以其所在目录解析模板。仅需面试准备时，可单独复制整个 `skills/interview-prep/` 到 `<skill搜索路径>/interview-prep/`，核对入口和模板即可，无需安装简历渲染依赖。
+若 Agent 已能递归发现仓库内的子 Skill，直接复用。支持显式加载时，也可读取 `SkillSource/skills/interview-prep/SKILL.md`，以其所在目录解析各阶段指南。仅需面试准备时，可单独复制整个 `skills/interview-prep/` 到 `<skill搜索路径>/interview-prep/`，核对入口和三份指南即可，无需安装简历渲染依赖。
 
 - 目标与来源是同一目录时，直接使用，不复制到自身。
 - 已安装且内容一致时，复用现有目录，继续依赖检查。
@@ -76,7 +83,7 @@ skills/interview-prep/references/doc-templates.md
 - 完整保留模板、`upstream/` 源码、差异补丁、Typst 包及其许可证。不要只复制 `SKILL.md`，也不要在安装时重新抓取或改造模板。
 - 来源是 Git 仓库时不必复制 `.git/`；开发缓存、日志、`output/` 和用户简历用途目录不属于安装内容。真实简历目录不得覆盖或删除。
 
-下面是**目标尚不存在时**的复制命令。占位路径由你根据探测结果替换，不要求用户填写。
+Windows 和 macOS 均递归复制两个子 Skill 的完整目录，包括各自的全部 `references/` 和已有的 `scripts/`。下面是**目标尚不存在时**的复制命令。占位路径由你根据探测结果替换，不要求用户填写。
 
 Windows PowerShell：
 
@@ -118,7 +125,7 @@ done
 cd "$skill_target"
 ```
 
-执行前检查来源中的额外目录；上面的通用排除项无法自动识别所有用户用途目录。复制后再次确认入口与组件位置。
+执行前检查来源中的额外目录，上面的通用排除项无法自动识别所有用户用途目录。复制后逐项对照第 2 节清单，避免多套一层同名目录。单独安装 `interview-prep` 时仅核验该入口及其三份相对链接，跳过主 Skill 依赖与渲染检查。
 
 ## 4. 检查并安装依赖
 
@@ -209,7 +216,7 @@ macOS 使用 `bootstrap.sh --offline-dir "<离线目录>"`，并选择对应的 
 完成以下检查后，才能报告安装完成：
 
 1. 逐一检查入口 `SKILL.md` 的 frontmatter，`name` 分别为 `resume-builder`、`resume-opt` 和 `interview-prep`。当前 Agent 应能按名称发现或显式加载每个入口，且同名入口只加载一份。
-2. 核对第 2 节清单。并列安装时，清单中 `skills/` 下的文件改从搜索路径核对。确认能从 `interview-prep/SKILL.md` 打开相对链接 `references/doc-templates.md`，并检查主目录 `assets/templates/` 中中文与英文各有 9 套模板，预览文件齐全。
+2. 核对第 2 节清单。并列安装时，清单中 `skills/` 下的文件改从搜索路径核对。从两个子 Skill 的 `SKILL.md` 分别打开各自的三份相对链接，确认 `resume-opt/scripts/render_variant.py` 和同级 `resume-builder` 的写作指南、数据契约与渲染入口可读。检查主目录 `assets/templates/` 中中文与英文各有 9 套模板，预览文件齐全。
 3. 用实际解释器执行基础运行时检查，退出码为 0，JSON 中 `ok` 为 `true`、`problems` 为空数组。此结果不等于所有模板字体已齐备；选定模板后必须用 `--template <ID>` 检查。
 
 ```sh

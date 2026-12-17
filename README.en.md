@@ -33,8 +33,8 @@ Its writing methodology is **distilled from nearly 100 highly liked resume advic
 | **Conversation & browser workflow** | Continue content work in either interface; draft first, then refine for the selected template. |
 | **Traceable facts** | Inspect sources and filter claims by confirmed, pending, blocking, or omitted status. |
 | **Final-PDF line-break & polish rules** | Writing guide `§10.2` adds column-width checks to tighten short widow lines, fill out half-lines with verified detail, and trim redundant parentheticals. |
-| **Companion sub-skill: `resume-opt`** | Tailors an isolated, layout-preserving PDF for a specific job description and drafts a matching 500–600 character Chinese recruiter outreach message. |
-| **[interview-prep](#interview-prep)** | Practice follow-up questions based on the resume you sent and review a one-page keyword sheet in the final 10 minutes. |
+| **[resume-opt](#resume-opt)** | Match your strongest results to a role, tailor a separate resume, and draft a mobile-friendly Chinese recruiter message. |
+| **[interview-prep](#interview-prep)** | Practice questions tailored to the role and interview round, then review a one-page sheet in the final 10 minutes. |
 
 ![Visual editor with the actual Typst render on the left and resume structure on the right](assets/screenshots/editor.png)
 
@@ -145,11 +145,11 @@ When editing is complete, use **完成 (Finish)** to notify the Agent for final 
 
 ## Companion Sub-Skill: `resume-opt` (Per-JD Tailoring & Recruiter Outreach)
 
-Once you have a master resume from `resume-builder`, use the bundled sub-skill [resume-opt](skills/resume-opt/SKILL.md) (in `skills/resume-opt/`) to generate a **role-specific PDF** and a **ready-to-send Chinese HR greeting message** for a single job description:
+Give [resume-opt](skills/resume-opt/SKILL.md) an existing resume and one job description to get a **role-specific PDF**, a **Chinese recruiter message**, or both.
 
-- **Recruiter-perspective JD profiling:** Breaks down hard requirements, core tasks, and preferred signals from the JD so space and lead bullets prove what hiring teams screen for first.
-- **Non-destructive tailoring with original layout:** Keeps your master resume read-only and creates an isolated copy under `投递版本/<Company-Role>/`. Uses [render_variant.py](skills/resume-opt/scripts/render_variant.py) to reuse the `resume-builder` renderer (preferring project-local templates in `work/templates/<template_id>/` when present) and checks final PDF line breaks against writing guide `§10.2`.
-- **Consistent HR outreach message:** Writes a first-person 500–600 character Chinese message with leading `【tags】`, key screening facts, one to two matched proof points, and a behavior-backed self-summary aligned with the tailored resume.
+- **Lead with your strongest evidence.** Match standout results to hiring criteria, day-to-day challenges, and team preferences. Give key decisions and outcomes more space and condense less relevant work.
+- **Keep the original layout.** Your master stays read-only. The Agent creates a copy under `投递版本/<Company-Role>/`, uses [render_variant.py](skills/resume-opt/scripts/render_variant.py) with project-local templates when available, and checks PDF line breaks against writing guide `§10.2`.
+- **Make the first screen count.** The Chinese message defaults to 320–450 characters. Leading `【tags】` highlight your background and one or two relevant achievements. The message explains one key decision, keeping facts consistent with the resume. Longer introductions or emails can run to 500–600 characters on request.
 
 ```text
 Use resume-opt to tailor my master resume for this job description,
@@ -164,7 +164,7 @@ When you get an interview, give [interview-prep](skills/interview-prep/SKILL.md)
 
 - **Interview first, polish second.** “Which decision about the registration system was yours?” Answer aloud or jot down notes under the question. The Agent uses your words to draft a sample answer, memory cues, and practical feedback.
 - **Keep every claim verifiable.** Separate your contribution from team results. If you lack metrics, explain what you did, what you observed, what you suspect, and how you would test it. Resolve discrepancies before using a claim.
-- **Speak plainly.** Replace buzzwords like “drive impact” with who had a problem, what you did, and what changed. In a mock interview, the Agent asks one question at a time and follows up on your answers.
+- **Practice for the role and round.** Mock interviews focus on key projects and decisions, one question at a time. Importing external feedback preserves manual edits and flags conflicting claims.
 
 A full session builds [six Markdown files](skills/interview-prep/references/doc-templates.md) in your interview folder. You can also practice just one part.
 
@@ -211,13 +211,18 @@ resume-builder/
 ├── references/                    # Writing and workflow guides
 ├── scripts/                       # Bootstrap, server, rendering, validation
 ├── skills/
-│   ├── resume-opt/                # Companion sub-skill: per-JD tailoring & HR outreach
-│   └── interview-prep/            # Interview workflow and document templates
+│   ├── resume-opt/
+│   │   ├── SKILL.md
+│   │   ├── references/            # jd-decoding.md · resume-tailoring.md · greeting-guide.md
+│   │   └── scripts/render_variant.py
+│   └── interview-prep/
+│       ├── SKILL.md
+│       └── references/            # question-design.md · doc-templates.md · mock-and-sync.md
 ├── tests/                         # HTTP regression tests
 └── assets/                        # Templates, web UI, dependencies, screenshots
 ```
 
-Each resume lives in a purpose-specific directory outside the skill, containing `resume.json`, the final PDF, and a `work/` directory for source materials, the claim map, session state, and build files.
+Both sub-skills load guides only as needed for each stage. Each resume lives in a purpose-specific directory outside the skill, containing `resume.json`, the final PDF, and a `work/` directory for source materials, the claim map, session state, and build files.
 
 </details>
 

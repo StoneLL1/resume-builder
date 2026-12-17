@@ -33,8 +33,8 @@
 | **对话与网页协作** | 内容可在 Agent 与编辑器之间继续调整；先写内容，再按模板精修。 |
 | **事实追溯与核对** | 查看表述来源，筛选已确认、待确认、缺失阻塞和已省略的内容。 |
 | **终版断行与细节规范** | 写作指南 `§10.2` 细化 PDF 实际栏宽下的短尾收行、一行半补实与冗余括注清理。 |
-| **配套子 Skill：`resume-opt`** | 面向单个岗位 JD 推断 HR 筛选画像，保留原版式生成独立投递简历，并输出 500–600 字中文 HR 招呼语。 |
-| **[interview-prep](#interview-prep)** | 围绕实际投出的简历练习回答追问，面试前 10 分钟用一页纸速记卡回顾重点。 |
+| **[resume-opt](#resume-opt)** | 匹配岗位难题与个人实绩，生成独立投递版简历和适合手机阅读的中文招呼语。 |
+| **[interview-prep](#interview-prep)** | 按岗位和轮次练习重点追问，面试前 10 分钟用一页纸速记卡回顾。 |
 
 ![可视化编辑器：左侧查看 Typst 实际渲染结果，右侧调整简历结构](assets/screenshots/editor.png)
 
@@ -144,11 +144,11 @@ flowchart LR
 
 ## 配套子 Skill：`resume-opt`（单岗投递优化 + HR 招呼语）
 
-当你已经用 `resume-builder` 产出母版简历、准备批量投递不同岗位时，可以使用仓库内置的子 skill [resume-opt](skills/resume-opt/SKILL.md)（位于 `skills/resume-opt/`），围绕单个岗位 JD 交付**独立投递版 PDF** 与**可直接发送给 HR 的中文招呼语**：
+把已有简历和一份 JD 交给 [resume-opt](skills/resume-opt/SKILL.md)，生成**独立投递版 PDF** 和**中文 HR 招呼语**，也可以只做其中一项。
 
-- **从招聘方视角反推画像**：根据 JD 拆解硬门槛、核心任务与加分项，按筛选优先级调整篇幅和首条强证据，不硬套关键词。
-- **不破坏母版，沿用原版式**：母版只读，在母版旁的 `投递版本/<公司-岗位>/` 生成独立副本；通过 [render_variant.py](skills/resume-opt/scripts/render_variant.py) 复用 `resume-builder` 渲染管线（自动优先加载项目本地自定义模板 `work/templates/<template_id>/`），并按写作指南 `§10.2` 逐条复核实际 PDF 断行。
-- **同口径 HR 招呼语**：默认输出 500–600 字第一人称中文招呼语（含首行 `【标签】`、关键筛选条件、1–2 段对口经历证据与行为支撑的自评），口径与投递简历完全一致。
+- **找出最对口的王牌。** 先盘点最难替代的实绩，再对照岗位门槛、核心难题与偏好。重点经历写透取舍和结果，次要经历压缩。
+- **母版只读，沿用原版式。** 在 `投递版本/<公司-岗位>/` 生成副本。[render_variant.py](skills/resume-opt/scripts/render_variant.py) 优先使用项目自定义模板，按写作指南 `§10.2` 复核 PDF 断行。
+- **招呼语首屏亮出实绩。** 默认 320–450 字，首行 `【标签】` 突出身份和 1–2 项对口证据，正文讲一次关键判断。与简历口径一致，自荐或邮件可按需展开至 500–600 字。
 
 ```text
 请使用 resume-opt，根据这份岗位 JD 基于我的母版简历生成一份投递版 PDF，
@@ -163,7 +163,7 @@ flowchart LR
 
 - **先访谈，再打磨。** 面试官问「报名系统里哪一步是你决定的？」你可以直接口述，也可以在问题下填素材。Agent 再把你的原话整理成参考回答、关键词和答题建议。
 - **事实零编造。** 分清个人贡献与团队成果。没有数据就讲做过什么、观察到什么、还有哪些猜测、打算怎么验证。说法有出入时先核实。
-- **全程说人话。** 少说「赋能业务」，讲清谁遇到了什么困难、你怎么解决、结果怎样。模拟面试时一次问一题，跟着你的回答继续追问。
+- **按岗位和轮次追问。** 模拟面试一次问一题，围绕主力项目和业务判断展开。导入外部复盘时保留手改，标出事实冲突。
 
 完整准备会在面试目录里留下 [6 份 Markdown 文档](skills/interview-prep/references/doc-templates.md)，也可以只练其中一项。
 
@@ -209,13 +209,18 @@ resume-builder/
 ├── references/                    # 写作指南与阶段说明
 ├── scripts/                       # 安装、服务、渲染与校验
 ├── skills/
-│   ├── resume-opt/                # 配套子 Skill：按 JD 定制投递版简历与 HR 招呼语
-│   └── interview-prep/            # 面试准备流程与文档模板
+│   ├── resume-opt/
+│   │   ├── SKILL.md
+│   │   ├── references/            # jd-decoding.md · resume-tailoring.md · greeting-guide.md
+│   │   └── scripts/render_variant.py
+│   └── interview-prep/
+│       ├── SKILL.md
+│       └── references/            # question-design.md · doc-templates.md · mock-and-sync.md
 ├── tests/                         # HTTP 回归测试
 └── assets/                        # 模板、网页、依赖与截图
 ```
 
-每个用途在 skill 之外另建目录，保存 `resume.json`、正式 PDF，以及 `work/` 下的素材、事实追溯表、会话状态和构建文件。
+两个子 Skill 都按阶段加载所需指南。每个用途在 skill 之外另建目录，保存 `resume.json`、正式 PDF，以及 `work/` 下的素材、事实追溯表、会话状态和构建文件。
 
 </details>
 

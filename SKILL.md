@@ -8,7 +8,7 @@ description: 简历制作流水线：为求职 / 比赛 / 升学新建、完善�
 ## 适用场景
 用户要为某个具体目标（求职岗位 / 比赛 / 升学）制作中文或英文简历，或要把不同用途的简历分目录管理。
 
-收到面试邀请、要基于投递简历准备面试时，加载配套子 Skill `interview-prep`（仓库内见 [SKILL.md](skills/interview-prep/SKILL.md)，分开安装时按名称加载）。沿用本次投递目录和岗位 JD，不重走简历制作流程。
+已有简历，想按具体 JD 生成独立投递版或只写 HR 招呼语时，加载 [resume-opt](skills/resume-opt/SKILL.md)。收到面试邀请、要准备面试或同步模拟复盘时，加载 [interview-prep](skills/interview-prep/SKILL.md)，沿用实际投递版本和 JD。两个子 Skill 分开安装时按名称加载。
 
 ## 能力边界（不做什么）
 - 只做 **1–2 页**求职 / 比赛 / 升学简历。

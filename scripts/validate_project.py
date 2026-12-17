@@ -48,7 +48,6 @@ def main() -> int:
 
     project_dir = os.path.abspath(args.project_dir)
     resume_path = os.path.join(project_dir, "resume.json")
-    layout_path = os.path.join(project_dir, "work", "build", "layout-map.json")
 
     errors: list[str] = []
     warnings: list[str] = []
@@ -64,6 +63,11 @@ def main() -> int:
           f"目标 {data['meta']['page_target']} 页）")
 
     # ── 2. layout-map 对账 ──
+    try:
+        layout_path = os.path.join(render.current_build_dir(project_dir), "layout-map.json")
+    except (render.RenderError, OSError, ValueError, KeyError, TypeError) as exc:
+        print(f"[validate] 无法定位当前渲染版本：{exc}（请重新渲染）", file=sys.stderr)
+        return 1
     if os.path.isfile(layout_path):
         try:
             with open(layout_path, "r", encoding="utf-8") as fh:
@@ -84,7 +88,7 @@ def main() -> int:
         except (json.JSONDecodeError, KeyError, TypeError) as exc:
             errors.append(f"layout-map.json 解析失败：{exc}（请重新渲染）")
     else:
-        warnings.append("未找到 work/build/layout-map.json（尚未渲染属正常，"
+        warnings.append("未找到当前布局的 layout-map.json（尚未渲染属正常，"
                         "渲染后本命令会做热区与数据的一致性对账）")
 
     for msg in warnings:

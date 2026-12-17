@@ -166,6 +166,33 @@ class ServerRecoveryTests(unittest.TestCase):
             self.assertIn('尚未写入', core.state_summary()['render']['error'])
 
 
+class ProjectValidationTests(unittest.TestCase):
+    def test_strict_validation_uses_current_layout_and_supports_legacy_builds(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            resume_model.save_resume(Path(tmp) / 'resume.json', fixture())
+            build = Path(tmp) / 'work' / 'build'
+            revision = 'a' * 32
+            current = build / revision
+            current.mkdir(parents=True)
+            invalid = json.dumps({'fields': [{'id': 'stale-field'}]})
+            command = [sys.executable, str(ROOT / 'scripts' / 'validate_project.py'), tmp, '--strict']
+
+            def check(expected):
+                result = subprocess.run(command, capture_output=True)
+                self.assertEqual(result.returncode, expected, result.stdout + result.stderr)
+                if expected:
+                    self.assertIn(b'stale-field', result.stderr)
+
+            (build / 'layout-map.json').write_text(invalid, encoding='utf-8')
+            check(1)
+            (build / 'current.json').write_text(json.dumps({'revision': revision}), encoding='utf-8')
+            layout = current / 'layout-map.json'
+            layout.write_text(json.dumps({'fields': [{'id': 'entry-1'}]}), encoding='utf-8')
+            check(0)
+            layout.write_text(invalid, encoding='utf-8')
+            check(1)
+
+
 class ActualRenderTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

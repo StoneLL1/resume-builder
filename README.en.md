@@ -164,7 +164,7 @@ When you get an interview, give [interview-prep](skills/interview-prep/SKILL.md)
 
 - **Interview first, polish second.** “Which decision about the registration system was yours?” Answer aloud or jot down notes under the question. The Agent uses your words to draft a sample answer, memory cues, and practical feedback.
 - **Keep every claim verifiable.** Separate your contribution from team results. If you lack metrics, explain what you did, what you observed, what you suspect, and how you would test it. Resolve discrepancies before using a claim.
-- **Practice for the role and round.** Mock interviews focus on key projects and decisions, one question at a time. Importing external feedback preserves manual edits and flags conflicting claims.
+- **Practice for the role and round.** By default, get a score and a clearer version of your own answer, then retry with just a few keywords. For a full mock interview, save feedback until the end. Importing external feedback preserves manual edits and flags conflicting claims.
 
 A full session builds [six Markdown files](skills/interview-prep/references/doc-templates.md) in your interview folder. You can also practice just one part.
 

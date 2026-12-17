@@ -149,7 +149,7 @@ Give [resume-opt](skills/resume-opt/SKILL.md) an existing resume and one job des
 
 - **Lead with your strongest evidence.** Match standout results to hiring criteria, day-to-day challenges, and team preferences. Give key decisions and outcomes more space and condense less relevant work.
 - **Keep the original layout.** Your master stays read-only. The Agent creates a copy under `投递版本/<Company-Role>/`, uses [render_variant.py](skills/resume-opt/scripts/render_variant.py) with project-local templates when available, and checks PDF line breaks against writing guide `§10.2`.
-- **Make the first screen count.** The Chinese message defaults to 320–450 characters. Leading `【tags】` highlight your background and one or two relevant achievements. The message explains one key decision, keeping facts consistent with the resume. Longer introductions or emails can run to 500–600 characters on request.
+- **A one-screen introduction.** The default Chinese message introduces you and lists 2–3 relevant achievements in 200–320 characters, with no generic sign-off. For a longer introduction or an email application, request 400–550 characters.
 
 ```text
 Use resume-opt to tailor my master resume for this job description,
